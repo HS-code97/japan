@@ -847,7 +847,7 @@
     setInterval(() => {
       if (document.hidden) return;
       slides[i].classList.remove("on"); i = (i + 1) % slides.length; slides[i].classList.add("on");
-    }, 8000);
+    }, 6000);
   })();
   snow(); countdown(); overview(); daybar();
   const ti = todayIndex();

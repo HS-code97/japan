@@ -17,6 +17,11 @@ const TRIP = {
     { src: W + "d/d9/City_nightscape_of_Sapporo_from_Mt._Moiwa_20260703b.jpg/960px-City_nightscape_of_Sapporo_from_Mt._Moiwa_20260703b.jpg", file: "City_nightscape_of_Sapporo_from_Mt._Moiwa_20260703b.jpg", pos: "center 60%" },
     { src: W + "8/82/Winter_Night-_Sapporo_TV_Tower.JPG/960px-Winter_Night-_Sapporo_TV_Tower.JPG", file: "Winter_Night-_Sapporo_TV_Tower.JPG", pos: "center 40%" },
     { src: W + "4/46/Otaru_Canal_Night.jpg/960px-Otaru_Canal_Night.jpg", file: "Otaru_Canal_Night.jpg", pos: "45% center" },
+    { src: W + "0/09/Former_Hokkaido_Government_Office_Building_%28Red_Brick_Office%29.jpg/960px-Former_Hokkaido_Government_Office_Building_%28Red_Brick_Office%29.jpg", file: "Former_Hokkaido_Government_Office_Building_(Red_Brick_Office).jpg", pos: "center 40%" },
+    { src: W + "e/e9/Snow_on_the_streets_of_Sapporo_at_night.jpg/960px-Snow_on_the_streets_of_Sapporo_at_night.jpg", file: "Snow_on_the_streets_of_Sapporo_at_night.jpg", pos: "center 45%" },
+    { src: W + "1/1b/Otaru_Canal_Cruise_%2820240223%29.jpg/960px-Otaru_Canal_Cruise_%2820240223%29.jpg", file: "Otaru_Canal_Cruise_(20240223).jpg", pos: "center 62%" },
+    { src: W + "4/43/Jozankei_Onsen%2C_Sapporo%2C_Hokkaido_Prefecture%3B_January_2018_%2815%29.jpg/960px-Jozankei_Onsen%2C_Sapporo%2C_Hokkaido_Prefecture%3B_January_2018_%2815%29.jpg", file: "Jozankei_Onsen,_Sapporo,_Hokkaido_Prefecture;_January_2018_(15).jpg", pos: "center 65%" },
+    { src: W + "7/7a/Sapporo_20121211165704_%288678507350%29.jpg/960px-Sapporo_20121211165704_%288678507350%29.jpg", file: "Sapporo_20121211165704_(8678507350).jpg", pos: "60% 45%" },
   ],
 };
 
