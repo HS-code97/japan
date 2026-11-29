@@ -14,7 +14,7 @@
   const TYPE_LABEL = { spot: "SIGHT · 관광", food: "EAT · 식사", shop: "SHOP · 쇼핑", stay: "STAY · 숙소" };
 
   // 일정 카드의 선택지: options가 있으면 1·2번 식당, 없으면 카드 자체가 하나의 선택지
-  const optsOf = it => it.options || [{ title: it.title, text: it.text, place: it.place }];
+  const optsOf = it => it.options || [{ title: it.title, text: it.text, place: it.place, timetable: it.timetable }];
 
   // 장소가 등장하는 날짜 매핑
   const placeDays = {};
@@ -171,11 +171,19 @@
   }
   // 카드별 선택된 식당 번호 (날짜 탭을 오가도 유지, 새로고침하면 1번으로)
   const optSel = {};
-  function optBodyHTML(o) {
+  // 시간표 데이터 조회용 맵
+  const timetableMap = {};
+  function optBodyHTML(o, ttKey) {
     const p = o.place && PLACES[o.place];
+    if (o.timetable && ttKey) timetableMap[ttKey] = o.timetable;
     return `
       <h4>${esc(o.title)}</h4>
       <p>${esc(o.text)}</p>
+      ${o.timetable ? `
+        <button class="tl-jr-btn" type="button" data-tt="${esc(ttKey)}">
+          <span>${esc(o.timetable.btnLabel || "🚆 JR시간")}</span>
+          <span class="tl-arrow">›</span>
+        </button>` : ""}
       ${p ? `
         <button class="tl-place" data-open="${o.place}">
           <div class="tl-thumb" data-img="${o.place}"></div>
@@ -191,6 +199,7 @@
     const bindBody = () => {
       lazy(body);
       $$("[data-open]", body).forEach(b => b.onclick = () => openSheet(b.dataset.open));
+      $$("[data-tt]", body).forEach(b => b.onclick = () => openTimetable(b.dataset.tt));
     };
     let timer;
     function select(n, focus) {
@@ -208,7 +217,7 @@
       wrap.style.height = wrap.offsetHeight + "px";
       body.classList.add("fade");
       timer = setTimeout(() => {
-        body.innerHTML = optBodyHTML(opts[n]);
+        body.innerHTML = optBodyHTML(opts[n], `${key}:${n}`);
         bindBody();
         wrap.style.height = body.offsetHeight + "px";
         body.classList.remove("fade");
@@ -272,7 +281,7 @@
                   }).join("")}
                 </div>${badge}</div>` : badge}
               <div class="opt-wrap">
-                <div class="opt-body"${multi ? ` role="tabpanel" id="op-${key.replace(":", "-")}" aria-labelledby="ot-${key.replace(":", "-")}-${sel}"` : ""}>${optBodyHTML(opts[sel])}</div>
+                <div class="opt-body"${multi ? ` role="tabpanel" id="op-${key.replace(":", "-")}" aria-labelledby="ot-${key.replace(":", "-")}-${sel}"` : ""}>${optBodyHTML(opts[sel], `${key}:${sel}`)}</div>
               </div>
             </div>
           </div>`;
@@ -289,6 +298,7 @@
       </div>`;
     lazy($("#dayPanel"));
     $$("[data-open]", $("#dayPanel")).forEach(b => b.onclick = () => openSheet(b.dataset.open));
+    $$("[data-tt]", $("#dayPanel")).forEach(b => b.onclick = () => openTimetable(b.dataset.tt));
     $$(".tl-card[data-key]", $("#dayPanel")).forEach(card => bindOptTabs(card, d, items));
     $$(".mission input").forEach(cb => cb.onchange = () => {
       const done = $$(".mission input").filter(x => x.checked).map(x => +x.dataset.m);
@@ -622,6 +632,7 @@
     const p = PLACES[id];
     const r = p?.reservation;
     if (!r) return;
+    rsvModal.setAttribute("lang", "ja");
     $(".rsv-head span", rsvModal).textContent = "🇯🇵 店員提示用 · 직원 제시용";
     $("#rsvBody").innerHTML = `
       <div class="rsv-badge">✅ 予約確定済み（Reservation Confirmed）</div>
@@ -651,6 +662,7 @@
     const p = PLACES[id];
     const t = p?.taxiCard;
     if (!t) return;
+    rsvModal.setAttribute("lang", "ja");
     $(".rsv-head span", rsvModal).textContent = "🚕 運転手様提示用 · 택시 기사님 제시용";
     $("#rsvBody").innerHTML = `
       <div class="rsv-badge taxi-badge">${esc(t.badge)}</div>
@@ -662,6 +674,55 @@
         ${t.noteJp ? `<div><dt>備考</dt><dd>${esc(t.noteJp)}</dd></div>` : ""}
       </dl>
       <button class="btn dark rsv-done" type="button" id="rsvDoneBtn">閉じる · 닫기</button>
+    `;
+    $("#rsvDoneBtn").onclick = () => closeReservation();
+    rsvBackdrop.hidden = false;
+    requestAnimationFrame(() => { rsvBackdrop.classList.add("show"); rsvModal.classList.add("open"); });
+    rsvModal.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+    if (!rsvOpen) history.pushState({ rsv: 1 }, "");
+    rsvOpen = true;
+  }
+  function openTimetable(key) {
+    const tt = timetableMap[key];
+    if (!tt) return;
+    rsvModal.setAttribute("lang", "ko");
+    $(".rsv-head span", rsvModal).textContent = tt.modalHead || "🚆 JR 시간표";
+    $("#rsvBody").innerHTML = `
+      <div class="tt-wrap">
+        <div class="rsv-badge tt-badge">${esc(tt.badge)}</div>
+        <h2 class="tt-title">${esc(tt.title)}</h2>
+        <div class="tt-fare">
+          <b>💴 요금 · 탑승 안내</b>
+          <p>${esc(tt.fareSummary)}</p>
+          ${tt.seatNote ? `<p class="tt-seat-note">${esc(tt.seatNote)}</p>` : ""}
+        </div>
+        <div class="tt-table-wrap">
+          <table class="tt-table">
+            <thead>
+              <tr>
+                <th>출발→도착</th>
+                <th>소요</th>
+                <th>열차명 · 행선</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${tt.rows.map(r => `
+                <tr class="${r.rec ? "rec" : ""} ${r.kind === "쾌속" ? "rapid" : "local"}">
+                  <td class="tt-time"><b>${esc(r.dep)}</b><span>→ ${esc(r.arr)}</span></td>
+                  <td class="tt-dur">${esc(r.dur)}</td>
+                  <td class="tt-train">
+                    <span class="tt-kind ${r.kind === "쾌속" ? "rapid" : "local"}">${esc(r.kind)}</span>
+                    <strong>${esc(r.name)}</strong>
+                    <small>${esc(r.dest)}${r.note ? ` · ${esc(r.note)}` : ""}</small>
+                  </td>
+                </tr>`).join("")}
+            </tbody>
+          </table>
+        </div>
+        ${tt.footnote ? `<p class="tt-foot">${esc(tt.footnote)}</p>` : ""}
+        <button class="btn dark rsv-done" type="button" id="rsvDoneBtn">닫기</button>
+      </div>
     `;
     $("#rsvDoneBtn").onclick = () => closeReservation();
     rsvBackdrop.hidden = false;
