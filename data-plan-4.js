@@ -450,9 +450,9 @@ const PLACES = {
   },
   seico: {
     type: "food", emoji: "🏪", name: "세이코마트 (홋카이도 편의점)", jp: "セイコーマート",
-    img: "https://www.seicomart.co.jp/images/instore/hc/hot_01_main.jpg",
-    photoCredit: "공식 핫셰프(HOT CHEF) · 세이코마트",
-    imgNote: "사진은 멜론빵 (참고 이미지)",
+    img: W + "e/ec/Seicomart_Airport_Ibaraki_Store_%28at_Ibaraki_Airport%29_Jan_2023.jpg/960px-Seicomart_Airport_Ibaraki_Store_%28at_Ibaraki_Airport%29_Jan_2023.jpg",
+    credit: "Seicomart_Airport_Ibaraki_Store_(at_Ibaraki_Airport)_Jan_2023.jpg",
+    photoCredit: "세이코마트 매장 전경 · 사진: SuFlyer · CC0 · Wikimedia Commons",
     lat: 43.0541, lng: 141.3412, area: "숙소 근처",
     desc: "홋카이도 사람들이 가장 사랑하는 편의점. 매장에서 직접 만드는 ‘핫셰프’ 도시락·주먹밥이 명물. 숙소 아침은 여기서!",
     tips: ["핫셰프 가츠동·감자튀김 인기", "홋카이도 우유·요구르트 꼭 한 번"],
