@@ -8,7 +8,12 @@
     if (active) button.setAttribute("aria-current", "page");
   });
   const status = document.querySelector("#planCurrent");
-  const labels = { "1": "일정 1 · 최우선 추천 (10시 출발 · 3일차 카니혼케)", "2": "일정 2 · 예약유지 차선 (10시 출발 · 예약변경 0건)", "3": "일정 3 · 기존 원안 (비교용)" };
+  const labels = {
+    "1": "일정 1 · 도심 야경안 (10시 출발 · 시계탑·TV타워·일루미네이션)",
+    "2": "일정 2 · 모이와산 추천안 (10시 출발 · 3일차 카니혼케)",
+    "3": "일정 3 · 예약유지 차선 (10시 출발 · 예약변경 0건)",
+    "4": "일정 4 · 기존 원안 (비교용)",
+  };
   status.textContent = `현재 보는 안: ${labels[selected.id] || ("일정 " + selected.id)}`;
   const sizeHeader = () => {
     const height = document.querySelector("#planSelector").getBoundingClientRect().height;
@@ -19,7 +24,7 @@
   else addEventListener("resize", sizeHeader);
   const load = file => new Promise((resolve, reject) => {
     const script = document.createElement("script");
-    script.src = file + "?v=plans-14";
+    script.src = file + "?v=plans-15";
     script.onload = resolve;
     script.onerror = () => reject(new Error(file));
     document.head.appendChild(script);

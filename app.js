@@ -400,6 +400,7 @@
     toriton: { dish: "회전초밥", cat: "초밥", emoji: "🍣" },
     otaruTatsumi: { dish: "오타루 초밥", cat: "초밥", emoji: "🍣" },
     soraNorbesa: { dish: "삿포로 미소라멘", cat: "라멘", emoji: "🍜" },
+    ajiTokeidai: { dish: "정통 미소라멘", cat: "라멘", emoji: "🍜" },
     ramenFushimi: { dish: "스미레풍 미소라멘", cat: "라멘", emoji: "🍜" },
     ramendojo: { dish: "공항 라멘 골목", cat: "라멘", emoji: "🍜" },
     ramenYokocho: { dish: "삿포로 라멘", cat: "라멘", emoji: "🍜" },
@@ -490,7 +491,12 @@
       }
     }));
     const planNum = window.CURRENT_PLAN || "1";
-    const planNames = { "1": "일정 1 · 최우선 추천", "2": "일정 2 · 예약유지 차선", "3": "일정 3 · 기존 원안" };
+    const planNames = {
+      "1": "일정 1 · 도심 야경안",
+      "2": "일정 2 · 모이와산 추천안",
+      "3": "일정 3 · 예약유지 차선",
+      "4": "일정 4 · 기존 원안",
+    };
     const uniqueCount = mainCats.size;
     const dupList = [...mainCats.values()].filter(c => c.count > 1);
     const summaryHTML = `
