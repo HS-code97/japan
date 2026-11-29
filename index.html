@@ -17,7 +17,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Serif+JP:wght@500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 <canvas id="snow" aria-hidden="true"></canvas>
@@ -25,9 +25,9 @@
   <!-- 모든 가족·모든 화면에서 일정안 선택 버튼을 함께 표시 -->
   <header class="plan-selector" id="planSelector" aria-label="여행 일정안 비교">
     <nav class="plan-buttons" aria-label="일정안 선택">
-      <a class="plan-button" data-plan="1" href="?plan=1">일정 1</a>
-      <a class="plan-button" data-plan="2" href="?plan=2">일정 2</a>
-      <a class="plan-button" data-plan="3" href="?plan=3">일정 3</a>
+      <a class="plan-button" data-plan="1" href="?plan=1"><span>일정 1</span><small>최우선 추천</small></a>
+      <a class="plan-button" data-plan="2" href="?plan=2"><span>일정 2</span><small>예약유지 차선</small></a>
+      <a class="plan-button" data-plan="3" href="?plan=3"><span>일정 3</span><small>기존 원안</small></a>
     </nav>
     <p class="plan-current" id="planCurrent" aria-live="polite">일정을 불러오는 중…</p>
     <p class="plan-hint">가족 검토용 · 버튼을 눌러 세 안을 비교하세요</p>
@@ -274,6 +274,6 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" defer></script>
 <script src="plan-options.js?v=1" defer></script>
-<script src="plan-loader.js?v=2" defer></script>
+<script src="plan-loader.js?v=3" defer></script>
 </body>
 </html>

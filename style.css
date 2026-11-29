@@ -461,12 +461,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .plan-buttons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .plan-button {
-  display: flex; align-items: center; justify-content: center;
-  min-height: 44px; padding: 8px 4px; border-radius: 12px;
-  text-decoration: none; font-weight: 700; font-size: 15px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  min-height: 48px; padding: 6px 4px; border-radius: 12px;
+  text-decoration: none; font-weight: 700; font-size: 14px; line-height: 1.15;
   color: var(--ice); background: var(--night2); border: 1px solid rgba(207,230,255,.25);
 }
+.plan-button small { font-size: 10.5px; font-weight: 600; opacity: .82; }
 .plan-button.active { color: var(--night); background: var(--ice); border-color: var(--ice); }
+.plan-button.active small { opacity: .78; }
 .plan-button:focus-visible { outline: 3px solid var(--lamp); outline-offset: 3px; }
 .plan-current { margin: 7px 0 1px; text-align: center; font-size: 13px; font-weight: 700; }
 .plan-hint { margin: 0; text-align: center; font-size: 11px; color: #b7cbe4; }
