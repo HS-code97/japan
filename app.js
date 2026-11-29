@@ -697,6 +697,11 @@
           <p>${esc(tt.fareSummary)}</p>
           ${tt.seatNote ? `<p class="tt-seat-note">${esc(tt.seatNote)}</p>` : ""}
         </div>
+        ${tt.guideLines?.length ? `
+          <div class="tt-guide">
+            <b>${esc(tt.guideTitle || "🧭 탑승 안내")}</b>
+            <ul>${tt.guideLines.map(line => `<li>${esc(line)}</li>`).join("")}</ul>
+          </div>` : ""}
         <div class="tt-table-wrap">
           <table class="tt-table">
             <thead>
