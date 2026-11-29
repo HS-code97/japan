@@ -104,8 +104,18 @@
             <i class="ov-dot" style="background:${d.hue};color:${d.hue}"></i>
           </button>`).join("")}
       </div>
-      <p class="ov-note">🏠 1~3박: Snow Light Hotel Sapporo (에어비앤비 · 미나미4조 니시11초메)<br>♨️ 4박: 조잔케이 하나모미지<br>🐧 돈키호테 2번 · 🎮 아들 전용 데이 · 🌃 야경 · ♨️ 온천까지!</p>`;
+      <p class="ov-note">🏠 1~3박: Snow Light Hotel Sapporo (에어비앤비 · 미나미4조 니시11초메)<br>♨️ 4박: 조잔케이 하나모미지<br>🐧 돈키호테 2번 · 🎮 아들 전용 데이 · 🌃 야경 · ♨️ 온천까지!</p>
+      <button class="ov-meal-btn" id="openMealPlanBtn" type="button">
+        <span>🍽️ 이번 일정 뭐 먹지? <b>1순위 식단표 한눈에 보기</b></span>
+        <i aria-hidden="true">›</i>
+      </button>`;
     $$(".ov-item").forEach(b => b.onclick = () => goDay(+b.dataset.go));
+    const mealBtn = $("#openMealPlanBtn");
+    if (mealBtn) mealBtn.onclick = () => {
+      foodFilter = "plan1";
+      renderFood();
+      showView("food");
+    };
   }
 
   /* ---------- 일정 ---------- */
@@ -374,11 +384,173 @@
 
   /* ---------- 맛집 ---------- */
   const FOOD_FILTERS = [
-    ["all", "전체"], ["meal", "🍽️ 식사"], ["sweet", "🍰 디저트·간식"],
+    ["plan1", "📋 1순위 식단표"], ["all", "전체"], ["meal", "🍽️ 식사"], ["sweet", "🍰 디저트·간식"],
     ["d0", "DAY 1"], ["d1", "DAY 2"], ["d2", "DAY 3"], ["d3", "DAY 4"], ["d4", "DAY 5"],
   ];
   const SWEET = new Set(["kinotoya", "letao", "parfait", "airportSweets", "shiroi", "seico", "umier", "kitaichiHall"]);
-  let foodFilter = "all";
+  const DISH_META = {
+    rikyu: { dish: "양고기 징기스칸", cat: "징기스칸", emoji: "🐑" },
+    shibetsuBbq: { dish: "양고기 징기스칸", cat: "징기스칸", emoji: "🐑" },
+    hassen: { dish: "시오 징기스칸", cat: "징기스칸", emoji: "🐑" },
+    yukidaruma: { dish: "양고기 징기스칸", cat: "징기스칸", emoji: "🐑" },
+    beergarden: { dish: "징기스칸", cat: "징기스칸", emoji: "🐑" },
+    hanamaruCocono: { dish: "회전초밥", cat: "초밥", emoji: "🍣" },
+    katsuissen: { dish: "회전초밥", cat: "초밥", emoji: "🍣" },
+    hanamaru: { dish: "회전초밥", cat: "초밥", emoji: "🍣" },
+    toriton: { dish: "회전초밥", cat: "초밥", emoji: "🍣" },
+    otaruTatsumi: { dish: "오타루 초밥", cat: "초밥", emoji: "🍣" },
+    soraNorbesa: { dish: "삿포로 미소라멘", cat: "라멘", emoji: "🍜" },
+    ramenFushimi: { dish: "스미레풍 미소라멘", cat: "라멘", emoji: "🍜" },
+    ramendojo: { dish: "공항 라멘 골목", cat: "라멘", emoji: "🍜" },
+    ramenYokocho: { dish: "삿포로 라멘", cat: "라멘", emoji: "🍜" },
+    shirakaba: { dish: "미소라멘", cat: "라멘", emoji: "🍜" },
+    kanihonkeEkimae: { dish: "게 요리 코스", cat: "게요리", emoji: "🦀" },
+    kaniya: { dish: "게 요리 코스", cat: "게요리", emoji: "🦀" },
+    kaniShogun: { dish: "게 요리", cat: "게요리", emoji: "🦀" },
+    kushidoriChuo: { dish: "숯불 닭꼬치·솥밥", cat: "야키토리", emoji: "🍢" },
+    samuraiApia: { dish: "삿포로 스프카레", cat: "스프카레", emoji: "🍛" },
+    tenmaStellar: { dish: "스프카레·카레", cat: "스프카레", emoji: "🍛" },
+    garaku: { dish: "삿포로 스프카레", cat: "스프카레", emoji: "🍛" },
+    treasure: { dish: "삿포로 스프카레", cat: "스프카레", emoji: "🍛" },
+    umiheMinami4: { dish: "홋카이도 해산물·향토요리", cat: "해산물·이자카야", emoji: "🐟" },
+    kaihe: { dish: "해산물 정식·이자카야", cat: "해산물·이자카야", emoji: "🐟" },
+    ippin: { dish: "숯불 부타동", cat: "부타동", emoji: "🥩" },
+    cocono: { dish: "실내 푸드홀", cat: "푸드홀", emoji: "🍽️" },
+    hotelDinner: { dish: "온천 료칸 석식", cat: "료칸 석식", emoji: "🍱" },
+    otaruNo1: { dish: "비어홀·양식", cat: "양식·비어홀", emoji: "🍺" },
+    naruto: { dish: "반마리 닭튀김", cat: "치킨", emoji: "🍗" },
+    seico: { dish: "로컬 편의점 아침", cat: "편의점", emoji: "🏪" },
+    kitaichiHall: { dish: "램프 카페·디저트", cat: "카페·디저트", emoji: "☕" },
+    letao: { dish: "치즈케이크 카페", cat: "카페·디저트", emoji: "🍰" },
+    parfait: { dish: "삿포로 시메 파르페", cat: "시메 파르페", emoji: "🍨" },
+    kinotoya: { dish: "치즈타르트·소프트", cat: "간식·디저트", emoji: "🍦" },
+  };
+  function inferMealLabel(time, title, placeId) {
+    if (placeId === "__hotelBreakfast" || /조식/.test(title)) return { label: "조식", kind: "light" };
+    if (/아침/.test(title)) return { label: "아침", kind: "light" };
+    if (/점심/.test(title)) return { label: "점심", kind: "main" };
+    if (/저녁/.test(title)) return { label: "저녁", kind: "main" };
+    if (/파르페/.test(title) || placeId === "parfait") return { label: "야식·파르페", kind: "sweet" };
+    if (/카페/.test(title) || placeId === "kitaichiHall" || placeId === "letao") return { label: "카페", kind: "sweet" };
+    if (/간식/.test(title) || SWEET.has(placeId)) return { label: "간식", kind: "sweet" };
+    const h = parseInt((time || "12").split(":")[0], 10);
+    if (h < 11) return { label: "아침", kind: "light" };
+    if (h < 15) return { label: "점심", kind: "main" };
+    if (h < 17) return { label: "카페", kind: "sweet" };
+    return { label: "저녁", kind: "main" };
+  }
+  function inferMealStatus(title, text, place) {
+    const combined = `${title || ""} ${text || ""} ${place?.desc || ""}`;
+    if (place?.reservation || /✅\s*예약\s*확정|예약\s*확정/.test(combined)) return { text: "✅ 예약확정", cls: "ok" };
+    if (/⏳|예약\s*예정/.test(combined)) return { text: "⏳ 예약예정", cls: "wait" };
+    if (/숙박\s*플랜\s*포함|호텔\s*조식|호텔\s*저녁/.test(combined)) return { text: "🏨 숙박포함", cls: "stay" };
+    if (/발권기|번호표/.test(combined)) return { text: "🎟️ 현장발권", cls: "walk" };
+    if (/예약을?\s*(권장|추천)|예약\s*가능|사전\s*예약|예약이\s*매우\s*수월/.test(combined) && !/예약\s*불가/.test(combined)) return { text: "📞 예약권장", cls: "rec" };
+    if (/세이코마트/.test(combined)) return { text: "🏪 숙소식사", cls: "stay" };
+    return { text: "🚶 선착순", cls: "walk" };
+  }
+  function collectPlan1Meals() {
+    return DAYS.map((d, di) => {
+      const meals = [];
+      d.items.forEach(it => {
+        const first = it.options ? it.options[0] : it;
+        const pid = first.place || "";
+        const p = pid ? PLACES[pid] : null;
+        if (p && p.type === "food") {
+          const meta = DISH_META[pid] || { dish: p.name, cat: p.name, emoji: p.emoji || "🍽️" };
+          const slot = inferMealLabel(it.time, first.title || it.title, pid);
+          const status = inferMealStatus(first.title || it.title, first.text || it.text, p);
+          meals.push({
+            dayIndex: di, time: it.time, slot: slot.label, kind: slot.kind,
+            placeId: pid, name: p.name, emoji: meta.emoji || p.emoji || it.icon,
+            dish: meta.dish, cat: meta.cat, status, hasRsv: !!p.reservation,
+          });
+        } else if (!pid && (it.icon === "🍳" || /호텔\s*조식/.test(first.title || ""))) {
+          meals.push({
+            dayIndex: di, time: it.time, slot: "조식", kind: "light",
+            placeId: "", name: "하나모미지 호텔 조식", emoji: "🍳",
+            dish: "료칸 조식 뷔페", cat: "료칸 조식",
+            status: { text: "🏨 숙박포함", cls: "stay" }, hasRsv: false,
+          });
+        }
+      });
+      return { day: d, dayIndex: di, meals };
+    });
+  }
+  function renderMealPlanTable() {
+    const groups = collectPlan1Meals();
+    const mainCats = new Map();
+    let mainCount = 0;
+    groups.forEach(g => g.meals.forEach(m => {
+      if (m.kind === "main") {
+        mainCount++;
+        const prev = mainCats.get(m.cat) || { cat: m.cat, emoji: m.emoji, count: 0 };
+        prev.count++;
+        mainCats.set(m.cat, prev);
+      }
+    }));
+    const planNum = window.CURRENT_PLAN || "1";
+    const planNames = { "1": "일정 1 · 최우선 추천", "2": "일정 2 · 예약유지 차선", "3": "일정 3 · 기존 원안" };
+    const uniqueCount = mainCats.size;
+    const dupList = [...mainCats.values()].filter(c => c.count > 1);
+    const summaryHTML = `
+      <section class="mp-summary" aria-label="음식 다양성 요약">
+        <div class="mp-sum-head">
+          <div>
+            <p class="mp-kicker">PLAN ${esc(planNum)} · 1순위 식단 요약</p>
+            <h3>${esc(planNames[planNum] || ("일정 " + planNum))}</h3>
+          </div>
+          <span class="mp-ratio">본식 ${mainCount}끼 · <b>${uniqueCount}종류</b></span>
+        </div>
+        <div class="mp-cats">
+          ${[...mainCats.values()].map(c => `
+            <span class="mp-cat ${c.count > 1 ? "dup" : ""}">${c.emoji} ${esc(c.cat)}${c.count > 1 ? ` <b>×${c.count}</b>` : ""}</span>
+          `).join("")}
+        </div>
+        <p class="mp-sum-note">${dupList.length
+          ? `겹치는 본식 메뉴는 <b>${dupList.map(c => `${esc(c.cat)}(${c.count}회)`).join(", ")}</b>뿐이에요. 식당을 누르면 상세 메뉴·팁이 열립니다.`
+          : "5일 동안 점심·저녁 본식이 한 끼도 겹치지 않아요! 식당을 누르면 상세 메뉴·팁이 열립니다."
+        }</p>
+      </section>`;
+    const daysHTML = groups.map(({ day, meals }) => `
+      <section class="mp-day">
+        <header class="mp-day-head">
+          <span class="mp-day-badge" style="background:${day.hue};color:#0a1628">${day.label}</span>
+          <strong>1/${+day.date.slice(8)} (${day.dow})</strong>
+          <span class="mp-day-sub">${esc(day.title)}</span>
+        </header>
+        <div class="mp-rows">
+          ${meals.map(m => m.placeId ? `
+            <button class="mp-row ${m.kind}" type="button" data-open="${m.placeId}">
+              <div class="mp-when"><b>${esc(m.time)}</b><span class="mp-slot ${m.kind}">${esc(m.slot)}</span></div>
+              <div class="mp-info">
+                <div class="mp-name">${m.emoji} ${esc(m.name)}</div>
+                <div class="mp-meta">
+                  <span class="mp-dish">${esc(m.dish)}</span>
+                  <span class="mp-st ${m.status.cls}">${esc(m.status.text)}</span>
+                </div>
+              </div>
+              <i class="mp-go" aria-hidden="true">›</i>
+            </button>
+          ` : `
+            <div class="mp-row ${m.kind} static">
+              <div class="mp-when"><b>${esc(m.time)}</b><span class="mp-slot ${m.kind}">${esc(m.slot)}</span></div>
+              <div class="mp-info">
+                <div class="mp-name">${m.emoji} ${esc(m.name)}</div>
+                <div class="mp-meta">
+                  <span class="mp-dish">${esc(m.dish)}</span>
+                  <span class="mp-st ${m.status.cls}">${esc(m.status.text)}</span>
+                </div>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      </section>
+    `).join("");
+    $("#foodList").innerHTML = `<div class="mp-wrap">${summaryHTML}${daysHTML}</div>`;
+    $$("#foodList [data-open]").forEach(b => b.onclick = () => openSheet(b.dataset.open));
+  }
+  let foodFilter = "plan1";
   function foodView() {
     $("#foodFilters").innerHTML = FOOD_FILTERS.map(([k, l]) => `<button class="chip" data-f="${k}">${l}</button>`).join("");
     $$("#foodFilters .chip").forEach(b => b.onclick = () => { foodFilter = b.dataset.f; renderFood(); });
@@ -386,6 +558,7 @@
   }
   function renderFood() {
     $$("#foodFilters .chip").forEach(b => b.classList.toggle("active", b.dataset.f === foodFilter));
+    if (foodFilter === "plan1") return renderMealPlanTable();
     const ids = Object.keys(PLACES).filter(id => PLACES[id].menu).filter(id => {
       if (foodFilter === "all") return true;
       if (foodFilter === "meal") return !SWEET.has(id);
