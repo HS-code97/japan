@@ -610,6 +610,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   display: inline-block; margin-right: 4px; padding: 1px 6px; border-radius: 6px;
   font-size: 10.5px; font-weight: 800; vertical-align: 1px;
 }
+.tt-kind.special { background: #ccfbf1; color: #0f766e; }
 .tt-kind.rapid { background: #dbeafe; color: #1d4ed8; }
 .tt-kind.local { background: #eef2f6; color: #475569; }
 .tt-foot { margin: 10px 0 0; font-size: 11.3px; line-height: 1.45; color: var(--ink3); }

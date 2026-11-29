@@ -712,16 +712,19 @@
               </tr>
             </thead>
             <tbody>
-              ${tt.rows.map(r => `
-                <tr class="${r.rec ? "rec" : ""} ${r.kind === "쾌속" ? "rapid" : "local"}">
+              ${tt.rows.map(r => {
+                const kCls = r.kind === "특쾌" ? "special" : r.kind === "쾌속" ? "rapid" : "local";
+                return `
+                <tr class="${r.rec ? "rec" : ""} ${kCls}">
                   <td class="tt-time"><b>${esc(r.dep)}</b><span>→ ${esc(r.arr)}</span></td>
                   <td class="tt-dur">${esc(r.dur)}</td>
                   <td class="tt-train">
-                    <span class="tt-kind ${r.kind === "쾌속" ? "rapid" : "local"}">${esc(r.kind)}</span>
+                    <span class="tt-kind ${kCls}">${esc(r.kind)}</span>
                     <strong>${esc(r.name)}</strong>
                     <small>${esc(r.dest)}${r.note ? ` · ${esc(r.note)}` : ""}</small>
                   </td>
-                </tr>`).join("")}
+                </tr>`;
+              }).join("")}
             </tbody>
           </table>
         </div>
