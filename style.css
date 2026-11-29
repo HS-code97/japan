@@ -173,7 +173,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .tl-card { min-width: 0; background: var(--card); border-radius: 18px; padding: 14px 15px; box-shadow: 0 10px 30px rgba(0,0,0,.18); }
 .tl-card.now { outline: 3px solid var(--lamp); }
 .tl-card h4 { margin: 0 0 4px; font-size: 16px; line-height: 1.35; }
-.tl-card p { margin: 0; font-size: 14px; color: var(--ink2); }
+.tl-card p { margin: 0; font-size: 14px; color: var(--ink2); white-space: pre-line; }
 .tl-badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px; margin-bottom: 6px; }
 .tl-badge.girls { background: #ffe4ee; color: var(--teen); }
 .tl-badge.boy { background: #dcf5ec; color: var(--boy); }
