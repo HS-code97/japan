@@ -1,7 +1,7 @@
 /* 일정안 선택 규칙: 내용은 각 데이터 파일에서 독립 관리합니다. */
 (() => {
-  /* 공개 화면은 일정 1·2 두 안만 노출 (data-plan-3.js, data-plan-4.js는 저장소 보관) */
-  const files = Object.freeze({ "1": "data.js", "2": "data-plan-2.js" });
+  /* 공개 화면은 일정 1·2·3 세 개 안 노출 */
+  const files = Object.freeze({ "1": "data.js", "2": "data-plan-2.js", "3": "data-plan-3.js" });
   window.JAPAN_PLANS = Object.freeze({
     resolve(href) {
       const requested = new URL(href).searchParams.get("plan");

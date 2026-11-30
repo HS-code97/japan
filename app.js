@@ -419,6 +419,7 @@
     ramendojo: { dish: "공항 라멘 골목", cat: "라멘", emoji: "🍜" },
     ramenYokocho: { dish: "삿포로 라멘", cat: "라멘", emoji: "🍜" },
     shirakaba: { dish: "미소라멘", cat: "라멘", emoji: "🍜" },
+    shikiHanamaruKitaguchi: { dish: "초밥·로바타야키", cat: "초밥", emoji: "🍣" },
     kanihonkeEkimae: { dish: "게 요리 코스", cat: "게요리", emoji: "🦀" },
     kaniya: { dish: "게 요리 코스", cat: "게요리", emoji: "🦀" },
     kaniShogun: { dish: "게 요리", cat: "게요리", emoji: "🦀" },
@@ -457,7 +458,7 @@
   function inferMealStatus(title, text, place) {
     const combined = `${title || ""} ${text || ""} ${place?.desc || ""}`;
     if (place?.reservation || /✅\s*예약\s*확정|예약\s*확정/.test(combined)) return { text: "✅ 예약확정", cls: "ok" };
-    if (/⏳|예약\s*예정/.test(combined)) return { text: "⏳ 예약예정", cls: "wait" };
+    if (/⏳|예약\s*예정|예약\s*요청/.test(combined)) return { text: "⏳ 예약예정", cls: "wait" };
     if (/숙박\s*플랜\s*포함|호텔\s*조식|호텔\s*저녁/.test(combined)) return { text: "🏨 숙박포함", cls: "stay" };
     if (/발권기|번호표/.test(combined)) return { text: "🎟️ 현장발권", cls: "walk" };
     if (/예약을?\s*(권장|추천)|예약\s*가능|사전\s*예약|예약이\s*매우\s*수월/.test(combined) && !/예약\s*불가/.test(combined)) return { text: "📞 예약권장", cls: "rec" };
@@ -508,8 +509,7 @@
     const planNames = {
       "1": "일정 1 · 도심 야경안",
       "2": "일정 2 · 모이와산 추천안",
-      "3": "일정 3 · 예약유지 차선",
-      "4": "일정 4 · 기존 원안",
+      "3": "일정 3 · 토 게요리·도심 야경안",
     };
     const uniqueCount = mainCats.size;
     const dupList = [...mainCats.values()].filter(c => c.count > 1);

@@ -459,7 +459,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   border-bottom: 1px solid rgba(207,230,255,.18);
   backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
 }
-.plan-buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.plan-buttons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .plan-button {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
   min-height: 44px; padding: 6px 8px; border-radius: 12px;
