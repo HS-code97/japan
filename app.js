@@ -397,7 +397,7 @@
     ["plan1", "📋 1순위 식단표"], ["all", "전체"], ["meal", "🍽️ 식사"], ["sweet", "🍰 디저트·간식"],
     ["d0", "DAY 1"], ["d1", "DAY 2"], ["d2", "DAY 3"], ["d3", "DAY 4"], ["d4", "DAY 5"],
   ];
-  const SWEET = new Set(["kinotoya", "letao", "parfait", "airportSweets", "shiroi", "seico", "umier", "kitaichiHall"]);
+  const SWEET = new Set(["kinotoya", "letao", "parfait", "parfaitMil", "shiawaseSweetPlus", "cafeNoymond", "parfaitSato", "airportSweets", "shiroi", "seico", "umier", "kitaichiHall"]);
   const DISH_META = {
     rikyu: { dish: "양고기 징기스칸", cat: "징기스칸", emoji: "🐑" },
     shibetsuBbq: { dish: "양고기 징기스칸", cat: "징기스칸", emoji: "🐑" },
@@ -439,6 +439,10 @@
     kitaichiHall: { dish: "램프 카페·디저트", cat: "카페·디저트", emoji: "☕" },
     letao: { dish: "치즈케이크 카페", cat: "카페·디저트", emoji: "🍰" },
     parfait: { dish: "삿포로 시메 파르페", cat: "시메 파르페", emoji: "🍨" },
+    parfaitMil: { dish: "삿포로 시메 파르페", cat: "시메 파르페", emoji: "🍨" },
+    shiawaseSweetPlus: { dish: "동화 시메 파르페", cat: "시메 파르페", emoji: "🍨" },
+    cafeNoymond: { dish: "젤라토 시메 파르페", cat: "시메 파르페", emoji: "🍨" },
+    parfaitSato: { dish: "시메 파르페·커피", cat: "시메 파르페", emoji: "🍨" },
     kinotoya: { dish: "치즈타르트·소프트", cat: "간식·디저트", emoji: "🍦" },
   };
   function inferMealLabel(time, title, placeId) {
