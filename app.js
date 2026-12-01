@@ -507,9 +507,9 @@
     }));
     const planNum = window.CURRENT_PLAN || "1";
     const planNames = {
-      "1": "일정 1 · 도심 야경안",
+      "1": "일정 1 · 토 게요리·도심 야경안",
       "2": "일정 2 · 모이와산 추천안",
-      "3": "일정 3 · 토 게요리·도심 야경안",
+      "3": "일정 3 · 도심 야경안(기존)",
     };
     const uniqueCount = mainCats.size;
     const dupList = [...mainCats.values()].filter(c => c.count > 1);
