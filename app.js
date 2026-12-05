@@ -149,7 +149,7 @@
     if (!bar) return 0;
     const ov = $("#overview");
     if (ov) {
-      return ov.getBoundingClientRect().bottom + window.scrollY - $("#planSelector").getBoundingClientRect().height;
+      return ov.getBoundingClientRect().bottom + window.scrollY;
     }
     let top = 0, el = bar;
     while (el) { top += el.offsetTop; el = el.offsetParent; }
