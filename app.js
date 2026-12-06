@@ -508,21 +508,11 @@
         mainCats.set(m.cat, prev);
       }
     }));
-    const planNum = window.CURRENT_PLAN || "1";
-    const planNames = {
-      "1": "일정 1 · 토 게요리·도심 야경안",
-      "2": "일정 2 · 모이와산 추천안",
-      "3": "일정 3 · 도심 야경안(기존)",
-    };
     const uniqueCount = mainCats.size;
     const dupList = [...mainCats.values()].filter(c => c.count > 1);
     const summaryHTML = `
       <section class="mp-summary" aria-label="음식 다양성 요약">
         <div class="mp-sum-head">
-          <div>
-            <p class="mp-kicker">PLAN ${esc(planNum)} · 1순위 식단 요약</p>
-            <h3>${esc(planNames[planNum] || ("일정 " + planNum))}</h3>
-          </div>
           <span class="mp-ratio">본식 ${mainCount}끼 · <b>${uniqueCount}종류</b></span>
         </div>
         <div class="mp-cats">
