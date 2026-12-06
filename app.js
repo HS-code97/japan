@@ -104,7 +104,6 @@
             <i class="ov-dot" style="background:${d.hue};color:${d.hue}"></i>
           </button>`).join("")}
       </div>
-      <p class="ov-note">🏠 1~3박: Snow Light Hotel Sapporo (에어비앤비 · 미나미4조 니시11초메)<br>♨️ 4박: 조잔케이 하나모미지<br>🐧 돈키호테 2번 · 🎮 아들 전용 데이 · 🌃 야경 · ♨️ 온천까지!</p>
       <button class="ov-meal-btn" id="openMealPlanBtn" type="button">
         <span>🍽️ 이번 일정 뭐 먹지? <b>1순위 식단표 한눈에 보기</b></span>
         <i aria-hidden="true">›</i>
