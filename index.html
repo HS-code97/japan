@@ -9,7 +9,7 @@
 <title>삿포로 겨울 동화</title>
 <meta name="description" content="세 가족 10명의 삿포로 겨울 여행 2027.1.8 – 1.12 일정, 맛집, 지도, 준비물">
 <meta property="og:title" content="❄️ 삿포로, 겨울 동화 — 세 가족 여행 2027">
-<meta property="og:description" content="1.8(금) – 1.12(화) · 일정 · 맛집 · 지도 · 돈키 미션">
+<meta property="og:description" content="1.8(금) – 1.12(화) · 일정 · 맛집 · 지도 · 여중생 쇼핑">
 <meta property="og:image" content="https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/City_nightscape_of_Sapporo_from_Mt._Moiwa_20260703b.jpg/960px-City_nightscape_of_Sapporo_from_Mt._Moiwa_20260703b.jpg">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>❄️</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -17,7 +17,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Serif+JP:wght@500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<link rel="stylesheet" href="style.css?v=17">
+<link rel="stylesheet" href="style.css?v=18">
 </head>
 <body>
 <canvas id="snow" aria-hidden="true"></canvas>
@@ -64,6 +64,15 @@
       <p class="page-desc">핀을 누르면 장소 정보가 열려요. 오타루·조잔케이·공항은 아래 버튼으로 이동.</p>
     </header>
     <div class="map-filters" id="mapFilters"></div>
+    <div class="map-tools" id="mapTools">
+      <button class="map-shop-toggle" id="mapShopToggle" type="button" aria-pressed="true">
+        🎀 여중생 쇼핑 핀 함께 보기 <b>ON</b>
+      </button>
+      <div class="map-course-bar" id="mapCourseBar" hidden>
+        <span id="mapCourseLabel"></span>
+        <button type="button" id="mapCourseClear">경로 닫기 ✕</button>
+      </div>
+    </div>
     <div class="map-box"><div id="map"></div></div>
     <div class="jump-row" id="jumpRow">
       <button data-fly="city">🏙️ 삿포로 시내</button>
@@ -88,43 +97,49 @@
     <div class="food-list" id="foodList"></div>
   </section>
 
-  <!-- ============ 쇼핑 ============ -->
-  <section class="view" id="view-shop" aria-label="쇼핑">
-    <header class="page-head">
-      <p class="page-kicker">SHOP · 買</p>
-      <h2>돈키호테 쇼핑 미션</h2>
-      <p class="page-desc">1차 탐색전(1일차 밤) → 2차 본게임(3일차 밤). 체크한 건 이 폰에 저장돼요.</p>
-    </header>
-    <div class="donki-progress" id="donkiProgress"></div>
-    <div id="donkiList"></div>
-
-    <div class="card soft">
-      <h3>🧾 면세 꿀팁</h3>
-      <ul class="dots">
-        <li>한 가게에서 하루 <b>5,000엔(세전) 이상</b> 구매 시 면세 대상 — <b>여권 실물</b> 필수.</li>
-        <li>일본 면세제도가 <b>2026년 11월부터 ‘환급형’</b>으로 바뀌어요: 구매 시 세금 포함 결제 → 출국 때 공항 세관 확인 후 환급. 출발 전 최신 절차를 꼭 확인!</li>
-        <li>환급 대상 물건은 <b>출국 심사 전까지 개봉·사용 금지</b>일 수 있으니 따로 모아두기.</li>
-        <li>가족별로 계산하면 정산이 편해요: “<span class="jp">別々に払います</span>(베츠베츠니 하라이마스)”</li>
-      </ul>
-    </div>
-
-    <div class="card soft">
-      <h3>🎮 아들 쇼핑 지도</h3>
-      <ul class="dots">
-        <li><b>포켓몬센터 삿포로</b> (다이마루 백화점) — 홋카이도 한정 굿즈</li>
-        <li><b>요도바시 카메라</b> — 게임·건프라·카드·레고</li>
-        <li><b>가챠숍</b> — 따로 일정 없이 다누키코지 등 돌아다니는 길에 틈틈이</li>
-        <li><b>신치토세 공항</b> — 포켓몬 스토어 & 도라에몽 숍 (마지막 찬스)</li>
-      </ul>
-    </div>
-
-    <div class="card soft">
-      <h3>🎁 홋카이도 기념품 베스트</h3>
-      <div class="souv">
-        <span>🍫 로이스 나마초콜릿</span><span>🍪 시로이 코이비토</span><span>🧈 롯카테이 버터샌드</span>
-        <span>🥔 자가포쿠루</span><span>🍰 르타오 더블 프로마쥬</span><span>🌽 옥수수 초콜릿</span>
-        <span>🍈 유바리 멜론 젤리</span><span>🎶 오타루 오르골</span><span>🥃 니카 위스키 (어른)</span>
+  <!-- ============ 여중생 쇼핑 ============ -->
+  <section class="view" id="view-shop" aria-label="여중생 쇼핑">
+    <header class="page-head shop-hero-head">
+      <p class="page-kicker">GIRLS SHOPPING · 女子中学生</p>
+      <h2>🎀 여중생 취향저격<br>삿포로 쇼핑 로드</h2>
+      <p class="page-desc">일정엔 못 넣었지만 지나가는 길에 짬짬이! 올리브영 스타일 뷰티 드럭·문구·캐릭터 성지를 지도와 함께 모았어요.</p>
+      <div class="shop-head-actions">
+        <button class="btn shop-map-cta" id="openShopMapBtn" type="button">📍 쇼핑 스팟 지도에서 한눈에 보기</button>
       </div>
+    </header>
+
+    <div id="shopTipsRoot"></div>
+
+    <div class="shop-bonus-wrap">
+      <p class="shop-bonus-kicker">BONUS · 가족 함께 참고</p>
+
+      <details class="acc">
+        <summary>🐧 돈키호테 쇼핑 미션 <span class="acc-count" id="donkiCount"></span></summary>
+        <div class="donki-inner">
+          <p class="small">1차 탐색전(1일차 밤) → 2차(2일차 낮) → 3차(3일차 밤). 체크한 건 이 폰에 저장돼요.</p>
+          <div class="donki-progress" id="donkiProgress"></div>
+          <div id="donkiList"></div>
+        </div>
+      </details>
+
+      <details class="acc">
+        <summary>🎮 초4 아들 쇼핑 지도</summary>
+        <ul class="dots">
+          <li><b>포켓몬센터 삿포로</b> (다이마루 백화점) — 홋카이도 한정 굿즈</li>
+          <li><b>요도바시 카메라</b> — 게임·건프라·카드·레고</li>
+          <li><b>가챠숍</b> — 따로 일정 없이 다누키코지 등 돌아다니는 길에 틈틈이</li>
+          <li><b>신치토세 공항</b> — 포켓몬 스토어 (마지막 찬스)</li>
+        </ul>
+      </details>
+
+      <details class="acc">
+        <summary>🎁 홋카이도 기념품 베스트</summary>
+        <div class="souv">
+          <span>🍫 로이스 나마초콜릿</span><span>🍪 시로이 코이비토</span><span>🧈 롯카테이 버터샌드</span>
+          <span>🥔 자가포쿠루</span><span>🍰 르타오 더블 프로마쥬</span><span>🌽 옥수수 초콜릿</span>
+          <span>🍈 유바리 멜론 젤리</span><span>🎶 오타루 오르골</span><span>🥃 니카 위스키 (어른)</span>
+        </div>
+      </details>
     </div>
   </section>
 
@@ -237,7 +252,7 @@
   <button class="tab active" data-view="plan"><svg viewBox="0 0 24 24"><path d="M7 3v2M17 3v2M4 8h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z"/><path d="M8 12h3M8 16h6"/></svg><span>일정</span></button>
   <button class="tab" data-view="map"><svg viewBox="0 0 24 24"><path d="M12 21s-6-5.3-6-11a6 6 0 1 1 12 0c0 5.7-6 11-6 11Z"/><circle cx="12" cy="10" r="2.3"/></svg><span>지도</span></button>
   <button class="tab" data-view="food"><svg viewBox="0 0 24 24"><path d="M5 11h14a7 7 0 0 1-14 0ZM4 21h16M9 3c0 2 1.5 2 1.5 4M13 3c0 2 1.5 2 1.5 4"/></svg><span>맛집</span></button>
-  <button class="tab" data-view="shop"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span>쇼핑</span></button>
+  <button class="tab tab-girls" data-view="shop"><svg viewBox="0 0 24 24"><path d="M5 9h14l-1 11H6L5 9Z"/><path d="M9 9V6.5a3 3 0 0 1 6 0V9"/><path d="M12 13.3c-.7-.8-2-.8-2.6 0-.5.6-.4 1.6.3 2.3l2.3 2 2.3-2c.7-.7.8-1.7.3-2.3-.6-.8-1.9-.8-2.6 0Z"/></svg><span>소녀쇼핑</span></button>
   <button class="tab" data-view="info"><svg viewBox="0 0 24 24"><path d="M12 3v18M4.5 7.5l15 9M19.5 7.5l-15 9"/><path d="M10 4.5 12 6l2-1.5M10 19.5 12 18l2 1.5"/></svg><span>준비</span></button>
 </nav>
 
@@ -263,6 +278,6 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" defer></script>
 <script src="plan-options.js?v=4" defer></script>
-<script src="plan-loader.js?v=19" defer></script>
+<script src="plan-loader.js?v=20" defer></script>
 </body>
 </html>

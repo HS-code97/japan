@@ -12,6 +12,9 @@
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const gmap = q => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q);
   const TYPE_LABEL = { spot: "SIGHT · 관광", food: "EAT · 식사", shop: "SHOP · 쇼핑", stay: "STAY · 숙소" };
+  const SHOP_TIPS = window.SHOPPING_TIPS || { concept: [], spots: [], courses: [], nearbyMoments: [], closingSummary: [], taxRefund2026: null, coupons: [], wishlist: [] };
+  const SHOP_SPOT_MAP = Object.fromEntries((SHOP_TIPS.spots || []).map(s => [s.id, { ...s, type: "shop", isShopTip: true }]));
+  const getPlace = id => PLACES[id] || SHOP_SPOT_MAP[id];
 
   // 일정 카드의 선택지: options가 있으면 1·2번 식당, 없으면 카드 자체가 하나의 선택지
   const optsOf = it => it.options || [{ title: it.title, text: it.text, place: it.place, timetable: it.timetable }];
@@ -107,6 +110,10 @@
       <button class="ov-meal-btn" id="openMealPlanBtn" type="button">
         <span>🍽️ 이번 일정 뭐 먹지? <b>1순위 식단표 한눈에 보기</b></span>
         <i aria-hidden="true">›</i>
+      </button>
+      <button class="ov-shop-btn" id="openGirlsShopBtn" type="button">
+        <span>🎀 중2 딸들 취향저격! <b>여중생 삿포로 쇼핑 로드</b></span>
+        <i aria-hidden="true">›</i>
       </button>`;
     $$(".ov-item").forEach(b => b.onclick = () => goDay(+b.dataset.go));
     const mealBtn = $("#openMealPlanBtn");
@@ -115,6 +122,8 @@
       renderFood();
       showView("food");
     };
+    const shopBtn = $("#openGirlsShopBtn");
+    if (shopBtn) shopBtn.onclick = () => showView("shop");
   }
 
   /* ---------- 일정 ---------- */
@@ -318,21 +327,27 @@
   const sheet = $("#sheet"), backdrop = $("#sheetBackdrop");
   let sheetOpen = false;
   function openSheet(id) {
-    const p = PLACES[id]; if (!p) return;
+    const p = getPlace(id); if (!p) return;
     const days = [...(placeDays[id] || [])].map(i => DAYS[i].label);
     $("#sheetBody").innerHTML = `
-      <div class="sh-img" id="shImg">${p.imgNote ? `<span class="note">${esc(p.imgNote)}</span>` : ""}</div>
+      <div class="sh-img${p.isShopTip ? " shop-tip-hero" : ""}" id="shImg">${p.imgNote ? `<span class="note">${esc(p.imgNote)}</span>` : ""}</div>
       ${p.photoCredit ? `<p class="photo-credit">${esc(p.photoCredit)}</p>` : ""}
       <div class="sh-content">
-        <div class="sh-type">${TYPE_LABEL[p.type]}</div>
+        <div class="sh-type${p.isShopTip ? " girl" : ""}">${p.isShopTip ? `GIRLS SHOPPING · ${esc(p.tierLabel || "쇼핑 스팟")}` : TYPE_LABEL[p.type]}</div>
         <h2>${esc(p.name)}</h2>
         <div class="sh-jp">${esc(p.jp)}</div>
         <div class="sh-meta">
           ${p.area ? `<span>📍 ${esc(p.area)}</span>` : ""}
           ${days.length ? `<span>🗓️ ${days.join(", ")}</span>` : ""}
           ${p.price ? `<span>💴 ${esc(p.price)}</span>` : ""}
+          ${p.hours ? `<span>🕒 ${esc(p.hours)}</span>` : ""}
+          ${p.stay ? `<span>⏱️ 권장 ${esc(p.stay)}</span>` : ""}
+          ${p.coupon ? `<span>🎟️ ${esc(p.coupon)}</span>` : ""}
         </div>
+        ${p.closingWarn ? `<div class="sh-warn-banner">⏰ ${esc(p.closingWarn)}</div>` : ""}
+        ${p.access ? `<p class="sh-access">🚇 ${esc(p.access)}</p>` : ""}
         <p>${esc(p.desc)}</p>
+        ${p.highlights?.length ? `<div class="sh-tags">${p.highlights.map(h => `<span>✨ ${esc(h)}</span>`).join("")}</div>` : ""}
         ${p.menu ? `<h4>${p.menu.adult ? "🍽️ 우리 가족 맞춤 메뉴" : "🍽️ 주문 팁"}</h4>${menuHTML(p)}` : ""}
         ${p.tips?.length ? `<h4>💡 알아두면 좋은 팁</h4><ul class="sh-tips">${p.tips.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
         ${p.reservation ? `<div class="sh-rsv-wrap"><button class="btn rsv-btn" type="button" data-rsv="${id}">🎫 예약 확인증 보기 (일본어 · 직원 제시용)</button></div>` : ""}
@@ -747,13 +762,25 @@
   $("#rsvClose").onclick = () => closeReservation();
 
   /* ---------- 지도 ---------- */
-  let map, markers = {}, mapFilter = "all";
+  let map, markers = {}, mapFilter = "all", showShopOverlay = true, courseLayer = null;
   const VIEWS = {
     city: [[43.035, 141.285], [43.075, 141.372]],
     otaru: [[43.188, 140.99], [43.203, 141.012]],
     jozan: [[42.962, 141.155], [42.970, 141.172]],
     cts: [[42.782, 141.672], [42.791, 141.686]],
   };
+  function syncShopToggleUI() {
+    const btn = $("#mapShopToggle");
+    if (!btn) return;
+    btn.hidden = mapFilter === "shoptips";
+    btn.setAttribute("aria-pressed", showShopOverlay ? "true" : "false");
+    btn.innerHTML = `🎀 여중생 쇼핑 핀 함께 보기 <b>${showShopOverlay ? "ON" : "OFF"}</b>`;
+  }
+  function clearCourseRoute() {
+    if (courseLayer && map) { map.removeLayer(courseLayer); courseLayer = null; }
+    const bar = $("#mapCourseBar");
+    if (bar) bar.hidden = true;
+  }
   function initMap() {
     if (map || !window.L) return;
     map = L.map("map", { zoomControl: false, attributionControl: true }).fitBounds(VIEWS.city);
@@ -773,11 +800,33 @@
       const m = L.marker([p.lat, p.lng], { icon, zIndexOffset: id === "airbnb" ? 1000 : 0 }).addTo(map);
       m.bindPopup(`<div class="pop"><b>${p.emoji} ${esc(p.name)}</b><span>${esc(p.area || "")} ${di.map(i => DAYS[i].label).join(" · ")}</span><br><button data-pop="${id}">자세히 보기</button></div>`);
       m.on("popupopen", e => { e.popup.getElement().querySelector("[data-pop]").onclick = () => openSheet(id); });
-      markers[id] = { m, days: id === "airbnb" ? [0, 1, 2] : di };
+      markers[id] = { m, days: id === "airbnb" ? [0, 1, 2] : di, isShopTip: false };
     });
-    $("#mapFilters").innerHTML = [["all", "전체", "#fff"], ...DAYS.map((d, i) => [String(i), `${d.label} · ${d.title}`, d.hue])]
-      .map(([k, l, c]) => `<button class="chip" data-mf="${k}"><i style="background:${c}"></i>${esc(l)}</button>`).join("");
+    (SHOP_TIPS.spots || []).forEach(s => {
+      const color = s.tier === 1 ? "#e0508a" : s.tier === 2 ? "#7c5ce0" : "#0ea5a4";
+      const icon = L.divIcon({
+        className: "", iconSize: [36, 36], iconAnchor: [4, 36], popupAnchor: [14, -32],
+        html: `<div class="pin shop-tip" style="background:${color}"><span>${s.emoji}</span></div>`,
+      });
+      const m = L.marker([s.lat, s.lng], { icon, zIndexOffset: 300 }).addTo(map);
+      m.bindPopup(`<div class="pop pop-shop"><b>${s.emoji} ${esc(s.name)}</b><span>${esc(s.area)}</span><span>🕒 ${esc(s.hours)} · ⏱️ ${esc(s.stay)}</span><button data-pop="${s.id}">상세 · 꿀팁 보기</button></div>`);
+      m.on("popupopen", e => { e.popup.getElement().querySelector("[data-pop]").onclick = () => openSheet(s.id); });
+      markers[s.id] = { m, days: [], isShopTip: true, course: s.course };
+    });
+    $("#mapFilters").innerHTML = [
+      ["all", "전체", "#fff"],
+      ["shoptips", "🎀 여중생 쇼핑 스팟", "#e0508a"],
+      ...DAYS.map((d, i) => [String(i), `${d.label} · ${d.title}`, d.hue]),
+    ].map(([k, l, c]) => `<button class="chip" data-mf="${k}"><i style="background:${c}"></i>${esc(l)}</button>`).join("");
     $$("#mapFilters .chip").forEach(b => b.onclick = () => filterMap(b.dataset.mf));
+    const toggleBtn = $("#mapShopToggle");
+    if (toggleBtn) toggleBtn.onclick = () => {
+      showShopOverlay = !showShopOverlay;
+      syncShopToggleUI();
+      filterMap(mapFilter, true);
+    };
+    const clearBtn = $("#mapCourseClear");
+    if (clearBtn) clearBtn.onclick = () => clearCourseRoute();
     $$("#jumpRow button").forEach(b => b.onclick = () => {
       const k = b.dataset.fly;
       if (k === "all") map.flyToBounds(L.latLngBounds(Object.values(markers).map(x => x.m.getLatLng())).pad(.1), { duration: 1 });
@@ -785,27 +834,273 @@
     });
     filterMap("all");
   }
-  function filterMap(k) {
+  function filterMap(k, keepView = false, keepCourse = false) {
     mapFilter = k;
+    if (!keepCourse) clearCourseRoute();
     $$("#mapFilters .chip").forEach(b => b.classList.toggle("active", b.dataset.mf === k));
-    const vis = [];
-    Object.entries(markers).forEach(([id, { m, days }]) => {
-      const show = k === "all" || days.includes(+k);
-      if (show) { m.addTo(map); vis.push(m.getLatLng()); } else m.remove();
+    syncShopToggleUI();
+    const dayVis = [], shopVis = [];
+    Object.entries(markers).forEach(([id, { m, days, isShopTip }]) => {
+      let show = false;
+      if (k === "shoptips") show = isShopTip || id === "airbnb";
+      else if (k === "all") show = !isShopTip || showShopOverlay;
+      else show = (!isShopTip && days.includes(+k)) || (isShopTip && showShopOverlay);
+      if (show) {
+        m.addTo(map);
+        if (isShopTip) shopVis.push(m.getLatLng());
+        else dayVis.push(m.getLatLng());
+      } else m.remove();
     });
-    if (k !== "all" && vis.length) map.flyToBounds(L.latLngBounds(vis).pad(.25), { duration: .9, maxZoom: 15 });
+    if (keepView) return;
+    const target = k === "shoptips" ? shopVis : dayVis.length ? dayVis : shopVis;
+    if (k !== "all" && target.length) map.flyToBounds(L.latLngBounds(target).pad(.26), { duration: .9, maxZoom: k === "shoptips" ? 15 : 15 });
   }
   function focusPlace(id) {
     if (!map) initMap();
     if (!map) return;
-    if (mapFilter !== "all") filterMap("all");
     const mk = markers[id]; if (!mk) return;
-    map.flyTo(mk.m.getLatLng(), 16, { duration: .9 });
+    if (mk.isShopTip && mapFilter !== "shoptips" && !showShopOverlay) {
+      showShopOverlay = true;
+      filterMap(mapFilter, true, true);
+    } else if (!mk.isShopTip && mapFilter === "shoptips") {
+      filterMap("all", true);
+    }
+    map.flyTo(mk.m.getLatLng(), mk.isShopTip ? 17 : 16, { duration: .9 });
     setTimeout(() => mk.m.openPopup(), 950);
   }
+  function focusShoppingCourse(courseId) {
+    const course = (SHOP_TIPS.courses || []).find(c => c.id === courseId);
+    if (!course) return;
+    showView("map");
+    setTimeout(() => {
+      initMap();
+      if (!map) return;
+      clearCourseRoute();
+      filterMap("shoptips", true, true);
+      courseLayer = L.layerGroup().addTo(map);
+      const pts = [];
+      course.stopIds.forEach((sid, idx) => {
+        const s = SHOP_SPOT_MAP[sid];
+        if (!s) return;
+        pts.push([s.lat, s.lng]);
+        const badgeIcon = L.divIcon({
+          className: "", iconSize: [22, 22], iconAnchor: [-10, 38],
+          html: `<div class="course-num-badge" style="background:${course.color}">${idx + 1}</div>`,
+        });
+        L.marker([s.lat, s.lng], { icon: badgeIcon, interactive: false, zIndexOffset: 650 }).addTo(courseLayer);
+      });
+      if (pts.length >= 2) {
+        L.polyline(pts, { color: course.color, weight: 4.5, opacity: 0.9, dashArray: "8 8" }).addTo(courseLayer);
+      }
+      const bar = $("#mapCourseBar"), label = $("#mapCourseLabel");
+      if (bar && label) {
+        label.textContent = `🎀 ${course.title} (${course.badge})`;
+        bar.hidden = false;
+      }
+      if (pts.length) {
+        map.flyToBounds(L.latLngBounds(pts).pad(.32), { duration: .9, maxZoom: 16 });
+      }
+    }, 180);
+  }
 
-  /* ---------- 쇼핑 ---------- */
+  /* ---------- 여중생 쇼핑 & 돈키 미션 ---------- */
+  let shopTierFilter = "all";
+  function renderShopTips() {
+    const root = $("#shopTipsRoot");
+    if (!root || !SHOP_TIPS.spots?.length) return;
+    const wishDone = new Set(store.get("girlWish", []));
+    const filteredSpots = SHOP_TIPS.spots.filter(s => shopTierFilter === "all" || String(s.tier) === shopTierFilter);
+
+    root.innerHTML = `
+      <section class="st-section">
+        <div class="st-sec-head">
+          <span class="st-kicker">CONCEPT · 쇼핑 원칙</span>
+          <h3>왜 돈키호테보다 이 매장들일까?</h3>
+        </div>
+        <div class="st-concept-grid">
+          ${SHOP_TIPS.concept.map(c => `
+            <article class="st-concept-card">
+              <div class="st-concept-ico">${c.icon}</div>
+              <div><b>${esc(c.title)}</b><p>${esc(c.desc)}</p></div>
+            </article>`).join("")}
+        </div>
+      </section>
+
+      <section class="st-section">
+        <div class="st-sec-head">
+          <span class="st-kicker">MUST VISIT · 추천 매장 7선</span>
+          <h3>지나갈 때 들르는 핵심 스팟</h3>
+        </div>
+        <div class="chips st-tier-chips" id="shopTierChips">
+          ${[
+            ["all", `전체 (${SHOP_TIPS.spots.length})`],
+            ["1", "👑 1순위 뷰티·잡화 (3)"],
+            ["2", "🛍️ 2순위 드럭스토어 (3)"],
+            ["3", "❄️ 치카호 지하 연계 (1)"]
+          ].map(([k, l]) => `<button class="chip${shopTierFilter === k ? " active" : ""}" data-stf="${k}">${l}</button>`).join("")}
+        </div>
+        <div class="st-spot-list">
+          ${filteredSpots.map(s => `
+            <article class="st-spot-card tier-${s.tier}">
+              <div class="st-spot-top">
+                <span class="st-tier-badge t${s.tier}">${esc(s.tierLabel)}</span>
+                ${s.closingWarn ? `<span class="st-warn-pill">${esc(s.closingWarn)}</span>` : ""}
+              </div>
+              <div class="st-spot-head">
+                <span class="st-spot-emoji">${s.emoji}</span>
+                <div>
+                  <h4>${esc(s.name)}</h4>
+                  <div class="st-spot-jp">${esc(s.jp)}</div>
+                </div>
+              </div>
+              <div class="st-meta-row">
+                <span>📍 ${esc(s.area)}</span>
+                <span>🕒 ${esc(s.hours)}</span>
+                <span>⏱️ 권장 ${esc(s.stay)}</span>
+              </div>
+              <p class="st-spot-desc">${esc(s.desc)}</p>
+              <div class="st-tags">
+                ${s.highlights.map(h => `<span>#${esc(h)}</span>`).join("")}
+              </div>
+              <div class="st-coupon-line">🎟️ ${esc(s.coupon)} · 🚇 ${esc(s.access)}</div>
+              <div class="st-card-actions">
+                <button class="btn light" type="button" data-open="${s.id}">상세·꿀팁</button>
+                <button class="btn st-map-btn" type="button" data-shop-map="${s.id}">📍 지도 보기</button>
+                <a class="btn dark" href="${gmap(s.q || s.jp)}" target="_blank" rel="noopener">🗺️ 길찾기</a>
+              </div>
+            </article>`).join("")}
+        </div>
+      </section>
+
+      <section class="st-section">
+        <div class="st-sec-head">
+          <span class="st-kicker">ROUTES · 추천 동선</span>
+          <h3>추위·짐 무게·마감시간 맞춘 2코스</h3>
+        </div>
+        <div class="st-courses">
+          ${SHOP_TIPS.courses.map(c => `
+            <article class="st-course-card">
+              <div class="st-course-badge" style="background:${c.color}">${esc(c.badge)}</div>
+              <h4>${esc(c.title)}</h4>
+              <div class="st-course-steps">
+                ${c.steps.map((st, idx) => {
+                  const sp = SHOP_SPOT_MAP[st.spotId];
+                  return `
+                    ${st.move ? `<div class="st-move-arrow">${esc(st.move)}</div>` : ""}
+                    <button class="st-step-btn" type="button" data-open="${st.spotId}">
+                      <span class="st-step-no" style="background:${c.color}">${idx + 1}</span>
+                      <div class="st-step-main">
+                        <b>${sp ? `${sp.emoji} ${esc(sp.name)}` : esc(st.spotId)}</b>
+                        <span>${esc(st.note)}</span>
+                      </div>
+                      <i aria-hidden="true">›</i>
+                    </button>`;
+                }).join("")}
+              </div>
+              <ul class="st-course-reasons">
+                ${c.reasons.map(r => `<li>${esc(r)}</li>`).join("")}
+              </ul>
+              <button class="btn st-course-map-btn" type="button" data-course-map="${c.id}">🗺️ 이 코스 지도에서 경로 보기</button>
+            </article>`).join("")}
+        </div>
+      </section>
+
+      <section class="st-section">
+        <div class="st-sec-head">
+          <span class="st-kicker">NEARBY · 틈새 활용법</span>
+          <h3>우리 일정 중 근처 지나갈 때 참고</h3>
+          <p class="st-sec-sub">기존 일정은 그대로 두고, 동선이 겹치는 날 짬짬이 들르기 좋은 매장만 모았어요.</p>
+        </div>
+        <div class="st-nearby-list">
+          ${SHOP_TIPS.nearbyMoments.map(nm => `
+            <article class="st-nearby-card">
+              <div class="st-nearby-head">
+                <span class="st-day-pill">${esc(nm.dayLabel)}</span>
+                <b>${esc(nm.when)}</b>
+              </div>
+              <p>${esc(nm.note)}</p>
+              <div class="st-nearby-chips">
+                ${nm.spotIds.map(sid => {
+                  const sp = SHOP_SPOT_MAP[sid];
+                  return sp ? `<button type="button" class="st-mini-spot" data-shop-map="${sid}">${sp.emoji} ${esc(sp.name)} 📍</button>` : "";
+                }).join("")}
+                <button type="button" class="st-go-day" data-go-day="${nm.dayIndex}">${esc(nm.dayLabel.split(" ")[0] + " " + nm.dayLabel.split(" ")[1])} 일정 ›</button>
+              </div>
+            </article>`).join("")}
+        </div>
+      </section>
+
+      <section class="st-section">
+        <div class="st-sec-head">
+          <span class="st-kicker">TIPS · 실전 체크</span>
+          <h3>마감시간 · 2026 사후환급 · 5~7% 쿠폰</h3>
+        </div>
+
+        <div class="card soft st-info-card">
+          <h4>🕒 매장별 마감시간 한눈에 (빠른 순)</h4>
+          <div class="st-hours-grid">
+            ${SHOP_TIPS.closingSummary.map(h => `
+              <div class="st-hour-row">
+                <b>${esc(h.name)}</b>
+                <span>${esc(h.hours)}</span>
+                <small>${esc(h.note)}</small>
+              </div>`).join("")}
+          </div>
+          <p class="small st-hour-tip">💡 쇼핑은 짐이 많아지므로 가급적 <b>저녁 식사 전후 ~ 숙소 복귀 직전</b> 후반부에 배치하는 것이 좋아요.</p>
+        </div>
+
+        <div class="card soft st-info-card">
+          <h4>🧾 ${esc(SHOP_TIPS.taxRefund2026.badge)}</h4>
+          <p class="st-refund-lead">${esc(SHOP_TIPS.taxRefund2026.summary)}</p>
+          <div class="st-refund-steps">
+            ${SHOP_TIPS.taxRefund2026.steps.map(st => `
+              <div class="st-refund-step">
+                <b>${esc(st.no)}</b>
+                <div><strong>${esc(st.title)}</strong><span>${esc(st.desc)}</span></div>
+              </div>`).join("")}
+          </div>
+        </div>
+
+        <div class="card soft st-info-card">
+          <h4>🎟️ 드럭스토어 5~7% 추가 할인 쿠폰 메모</h4>
+          <div class="st-coupon-grid">
+            ${SHOP_TIPS.coupons.map(cp => `
+              <div class="st-coupon-item">
+                <div class="st-cp-top"><b>${esc(cp.store)}</b><span>${esc(cp.tier)}</span></div>
+                <p>${esc(cp.detail)}</p>
+              </div>`).join("")}
+          </div>
+        </div>
+
+        <div class="card soft st-info-card">
+          <h4>🎀 여중생 쇼핑 위시리스트 <span class="acc-count" id="wishCount">${wishDone.size}/${SHOP_TIPS.wishlist.length}</span></h4>
+          <div id="girlWishList">
+            ${SHOP_TIPS.wishlist.map((item, idx) => `
+              <label class="check wish-check"><input type="checkbox" data-w="${idx}" ${wishDone.has(idx) ? "checked" : ""}><span>${esc(item)}</span></label>`).join("")}
+          </div>
+        </div>
+      </section>
+    `;
+
+    $$("#shopTierChips .chip").forEach(b => b.onclick = () => { shopTierFilter = b.dataset.stf; renderShopTips(); });
+    $$("[data-open]", root).forEach(b => b.onclick = () => openSheet(b.dataset.open));
+    $$("[data-shop-map]", root).forEach(b => b.onclick = () => { showView("map"); setTimeout(() => focusPlace(b.dataset.shopMap), 200); });
+    $$("[data-course-map]", root).forEach(b => b.onclick = () => focusShoppingCourse(b.dataset.courseMap));
+    $$("[data-go-day]", root).forEach(b => b.onclick = () => { showView("plan"); setTimeout(() => goDay(+b.dataset.goDay), 120); });
+    $$("#girlWishList input", root).forEach(cb => cb.onchange = () => {
+      const next = $$("#girlWishList input", root).filter(x => x.checked).map(x => +x.dataset.w);
+      store.set("girlWish", next);
+      const cnt = $("#wishCount");
+      if (cnt) cnt.textContent = `${next.length}/${SHOP_TIPS.wishlist.length}`;
+      if (cb.checked) toast("위시리스트에 담았어요 🎀");
+    });
+  }
+
   function shopView() {
+    const openMapBtn = $("#openShopMapBtn");
+    if (openMapBtn) openMapBtn.onclick = () => { showView("map"); setTimeout(() => filterMap("shoptips"), 140); };
+    renderShopTips();
+
     const done = new Set(store.get("donki", []));
     const total = DONKI.reduce((a, g) => a + g.items.length, 0);
     $("#donkiList").innerHTML = DONKI.map((g, gi) => `
@@ -815,6 +1110,8 @@
     const prog = () => {
       const n = store.get("donki", []).length;
       $("#donkiProgress").innerHTML = `<p>돈키 미션 달성률</p><b>${n} / ${total}</b><div class="bar"><i style="width:${n / total * 100}%"></i></div>`;
+      const dc = $("#donkiCount");
+      if (dc) dc.textContent = `${n}/${total}`;
     };
     $$("#donkiList input").forEach(cb => cb.onchange = () => {
       store.set("donki", $$("#donkiList input").filter(x => x.checked).map(x => x.dataset.k)); prog();

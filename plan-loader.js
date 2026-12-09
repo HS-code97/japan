@@ -18,13 +18,14 @@
   else addEventListener("resize", sizeHeader);
   const load = file => new Promise((resolve, reject) => {
     const script = document.createElement("script");
-    script.src = file + "?v=plans-30";
+    script.src = file + "?v=plans-31";
     script.onload = resolve;
     script.onerror = () => reject(new Error(file));
     document.head.appendChild(script);
   });
   try {
     await load(selected.file);
+    await load("shopping-tips-data.js");
     await load("app.js");
   } catch {
     if (selector) {
