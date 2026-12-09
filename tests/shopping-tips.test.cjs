@@ -29,9 +29,12 @@ test("shopping-tips-data parses cleanly and contains all 7 Sapporo spots with va
   for (const id of requiredIds) {
     assert.ok(ids.has(id), "missing spot: " + id);
   }
+  assert.match(tips.heroImg || "", /^https:\/\//, "heroImg must be an https URL");
   for (const s of tips.spots) {
     assert.ok(s.lat > 43.04 && s.lat < 43.08, `invalid lat for ${s.id}: ${s.lat}`);
     assert.ok(s.lng > 141.34 && s.lng < 141.37, `invalid lng for ${s.id}: ${s.lng}`);
+    assert.match(s.img || "", /^https:\/\//, `missing https img for ${s.id}`);
+    assert.ok(s.imgNote, `missing imgNote for ${s.id}`);
     assert.ok(s.hours && s.stay && s.desc && Array.isArray(s.tips) && s.tips.length > 0, `incomplete fields for ${s.id}`);
   }
 });

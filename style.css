@@ -671,6 +671,16 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .pop-shop span { display: block; margin-top: 2px; }
 
 /* ---------- 여중생 쇼핑 메인 페이지 ---------- */
+.shop-hero-head {
+  position: relative; overflow: hidden;
+  background: linear-gradient(135deg, #1b2845, #2b193d) center/cover no-repeat;
+  border-radius: 0 0 28px 28px; padding-bottom: 20px;
+}
+.shop-hero-head::before {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(10,22,40,.62) 0%, rgba(20,16,42,.82) 100%);
+}
+.shop-hero-head > * { position: relative; z-index: 1; }
 .shop-hero-head .page-kicker { color: #ff9cc2; }
 .shop-head-actions { margin-top: 14px; }
 .shop-map-cta {
@@ -698,12 +708,33 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 .st-spot-list { display: grid; gap: 12px; padding: 0 16px; }
 .st-spot-card {
-  background: var(--card); border-radius: var(--radius); padding: 15px 16px;
-  box-shadow: 0 10px 28px rgba(0,0,0,.2); border-top: 4px solid #e0508a;
+  background: var(--card); border-radius: var(--radius); padding: 0; overflow: hidden;
+  box-shadow: 0 10px 28px rgba(0,0,0,.22); border-top: 4px solid #e0508a;
 }
 .st-spot-card.tier-2 { border-top-color: #7c5ce0; }
 .st-spot-card.tier-3 { border-top-color: #0ea5a4; }
-.st-spot-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 10px; }
+.st-spot-img {
+  position: relative; width: 100%; height: 176px; border: 0; padding: 11px 12px; text-align: left;
+  background: linear-gradient(135deg, #fdebf2, #e8f0fa) center/cover no-repeat;
+  display: flex; flex-direction: column; justify-content: space-between; overflow: hidden;
+}
+.st-spot-img::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(10,22,40,.28) 0%, transparent 45%, rgba(10,22,40,.56) 100%);
+}
+.st-spot-img-top, .st-spot-img-bot {
+  position: relative; z-index: 2; width: 100%;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;
+}
+.st-img-note {
+  font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 7px;
+  background: rgba(10,22,40,.68); color: #fff; backdrop-filter: blur(4px);
+}
+.st-stay-pill {
+  font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 8px;
+  background: rgba(255,255,255,.92); color: var(--ink);
+}
+.st-spot-body { padding: 14px 16px 15px; }
 .st-tier-badge { font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; }
 .st-tier-badge.t1 { background: #fdebf2; color: #b8336a; }
 .st-tier-badge.t2 { background: #efeafd; color: #5b3da8; }
@@ -751,14 +782,18 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .st-course-steps { display: grid; gap: 6px; }
 .st-move-arrow { font-size: 11.5px; font-weight: 700; color: #b8336a; padding: 2px 10px; }
 .st-step-btn {
-  display: grid; grid-template-columns: 26px 1fr auto; align-items: center; gap: 10px;
-  width: 100%; padding: 10px 11px; border-radius: 13px; border: 1px solid var(--line);
+  display: grid; grid-template-columns: 26px 42px 1fr auto; align-items: center; gap: 9px;
+  width: 100%; padding: 9px 10px; border-radius: 13px; border: 1px solid var(--line);
   background: #f8fafd; text-align: left; color: var(--ink);
 }
 .st-step-btn:active { background: #eef4fc; }
 .st-step-no {
   width: 26px; height: 26px; border-radius: 50%; color: #fff;
   font-size: 12px; font-weight: 800; display: grid; place-items: center;
+}
+.st-step-thumb {
+  width: 42px; height: 42px; border-radius: 10px;
+  background: #e8eef6 center/cover no-repeat; display: grid; place-items: center; font-size: 19px;
 }
 .st-step-main b { display: block; font-size: 13.5px; }
 .st-step-main span { display: block; font-size: 12px; color: var(--ink2); margin-top: 2px; }

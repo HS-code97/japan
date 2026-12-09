@@ -358,12 +358,7 @@
         </div>
       </div>`;
     const img = $("#shImg");
-    if (p.img) {
-      const im = new Image();
-      im.onload = () => { img.style.backgroundImage = `url("${p.img}")`; };
-      im.onerror = () => { img.insertAdjacentText("beforeend", p.emoji); };
-      im.src = p.img;
-    } else img.insertAdjacentText("beforeend", p.emoji);
+    loadBgImg(img, p, () => { img.insertAdjacentText("beforeend", p.emoji); });
     $("#shOnMap").onclick = () => { closeSheet(); showView("map"); setTimeout(() => focusPlace(id), 350); };
     const shRsv = $("[data-rsv]", $("#sheetBody"));
     if (shRsv) shRsv.onclick = () => openReservation(id);
@@ -904,10 +899,27 @@
   }
 
   /* ---------- 여중생 쇼핑 & 돈키 미션 ---------- */
+  function loadBgImg(el, p, onFinalFail, onSuccess) {
+    if (!el || !p?.img) { if (onFinalFail) onFinalFail(); return; }
+    const im = new Image();
+    im.onload = () => { el.style.backgroundImage = `url("${p.img}")`; if (onSuccess) onSuccess(); };
+    im.onerror = () => {
+      if (p.fallbackImg && p.fallbackImg !== p.img) {
+        const fb = new Image();
+        fb.onload = () => { el.style.backgroundImage = `url("${p.fallbackImg}")`; if (onSuccess) onSuccess(); };
+        fb.onerror = () => { if (onFinalFail) onFinalFail(); };
+        fb.src = p.fallbackImg;
+      } else if (onFinalFail) onFinalFail();
+    };
+    im.src = p.img;
+  }
+
   let shopTierFilter = "all";
   function renderShopTips() {
     const root = $("#shopTipsRoot");
     if (!root || !SHOP_TIPS.spots?.length) return;
+    const heroHead = $(".shop-hero-head");
+    if (heroHead && SHOP_TIPS.heroImg) loadBgImg(heroHead, { img: SHOP_TIPS.heroImg });
     const wishDone = new Set(store.get("girlWish", []));
     const filteredSpots = SHOP_TIPS.spots.filter(s => shopTierFilter === "all" || String(s.tier) === shopTierFilter);
 
@@ -942,31 +954,38 @@
         <div class="st-spot-list">
           ${filteredSpots.map(s => `
             <article class="st-spot-card tier-${s.tier}">
-              <div class="st-spot-top">
-                <span class="st-tier-badge t${s.tier}">${esc(s.tierLabel)}</span>
-                ${s.closingWarn ? `<span class="st-warn-pill">${esc(s.closingWarn)}</span>` : ""}
-              </div>
-              <div class="st-spot-head">
-                <span class="st-spot-emoji">${s.emoji}</span>
-                <div>
-                  <h4>${esc(s.name)}</h4>
-                  <div class="st-spot-jp">${esc(s.jp)}</div>
+              <button type="button" class="st-spot-img" data-shop-img="${s.id}" data-open="${s.id}" aria-label="${esc(s.name)} 대표 사진 · 자세히 보기">
+                <span class="st-spot-img-top">
+                  <span class="st-tier-badge t${s.tier}">${esc(s.tierLabel)}</span>
+                  ${s.closingWarn ? `<span class="st-warn-pill">${esc(s.closingWarn)}</span>` : ""}
+                </span>
+                <span class="st-spot-img-bot">
+                  ${s.imgNote ? `<span class="st-img-note">${esc(s.imgNote)}</span>` : "<span></span>"}
+                  <span class="st-stay-pill">⏱️ ${esc(s.stay)}</span>
+                </span>
+              </button>
+              <div class="st-spot-body">
+                <div class="st-spot-head">
+                  <span class="st-spot-emoji">${s.emoji}</span>
+                  <div>
+                    <h4>${esc(s.name)}</h4>
+                    <div class="st-spot-jp">${esc(s.jp)}</div>
+                  </div>
                 </div>
-              </div>
-              <div class="st-meta-row">
-                <span>📍 ${esc(s.area)}</span>
-                <span>🕒 ${esc(s.hours)}</span>
-                <span>⏱️ 권장 ${esc(s.stay)}</span>
-              </div>
-              <p class="st-spot-desc">${esc(s.desc)}</p>
-              <div class="st-tags">
-                ${s.highlights.map(h => `<span>#${esc(h)}</span>`).join("")}
-              </div>
-              <div class="st-coupon-line">🎟️ ${esc(s.coupon)} · 🚇 ${esc(s.access)}</div>
-              <div class="st-card-actions">
-                <button class="btn light" type="button" data-open="${s.id}">상세·꿀팁</button>
-                <button class="btn st-map-btn" type="button" data-shop-map="${s.id}">📍 지도 보기</button>
-                <a class="btn dark" href="${gmap(s.q || s.jp)}" target="_blank" rel="noopener">🗺️ 길찾기</a>
+                <div class="st-meta-row">
+                  <span>📍 ${esc(s.area)}</span>
+                  <span>🕒 ${esc(s.hours)}</span>
+                </div>
+                <p class="st-spot-desc">${esc(s.desc)}</p>
+                <div class="st-tags">
+                  ${s.highlights.map(h => `<span>#${esc(h)}</span>`).join("")}
+                </div>
+                <div class="st-coupon-line">🎟️ ${esc(s.coupon)} · 🚇 ${esc(s.access)}</div>
+                <div class="st-card-actions">
+                  <button class="btn light" type="button" data-open="${s.id}">상세·꿀팁</button>
+                  <button class="btn st-map-btn" type="button" data-shop-map="${s.id}">📍 지도 보기</button>
+                  <a class="btn dark" href="${gmap(s.q || s.jp)}" target="_blank" rel="noopener">🗺️ 길찾기</a>
+                </div>
               </div>
             </article>`).join("")}
         </div>
@@ -989,8 +1008,9 @@
                     ${st.move ? `<div class="st-move-arrow">${esc(st.move)}</div>` : ""}
                     <button class="st-step-btn" type="button" data-open="${st.spotId}">
                       <span class="st-step-no" style="background:${c.color}">${idx + 1}</span>
+                      <span class="st-step-thumb" data-shop-thumb="${st.spotId}">${sp ? sp.emoji : "🛍️"}</span>
                       <div class="st-step-main">
-                        <b>${sp ? `${sp.emoji} ${esc(sp.name)}` : esc(st.spotId)}</b>
+                        <b>${sp ? esc(sp.name) : esc(st.spotId)}</b>
                         <span>${esc(st.note)}</span>
                       </div>
                       <i aria-hidden="true">›</i>
@@ -1082,6 +1102,14 @@
       </section>
     `;
 
+    $$("[data-shop-img]", root).forEach(el => {
+      const sp = SHOP_SPOT_MAP[el.dataset.shopImg];
+      if (sp) loadBgImg(el, sp);
+    });
+    $$("[data-shop-thumb]", root).forEach(el => {
+      const sp = SHOP_SPOT_MAP[el.dataset.shopThumb];
+      if (sp) loadBgImg(el, sp, () => { el.textContent = sp.emoji; }, () => { el.textContent = ""; });
+    });
     $$("#shopTierChips .chip").forEach(b => b.onclick = () => { shopTierFilter = b.dataset.stf; renderShopTips(); });
     $$("[data-open]", root).forEach(b => b.onclick = () => openSheet(b.dataset.open));
     $$("[data-shop-map]", root).forEach(b => b.onclick = () => { showView("map"); setTimeout(() => focusPlace(b.dataset.shopMap), 200); });
