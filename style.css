@@ -868,7 +868,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .donki-inner .donki-progress { margin: 0 0 10px; }
 .donki-inner .list-card { margin: 10px 0 0; box-shadow: none; border: 1px solid var(--line); }
 
-.sh-img.shop-tip-hero { background: linear-gradient(135deg, #fdebf2 0%, #eef2ff 100%); }
+.sh-img.shop-tip-hero {
+  height: 230px;
+  background: linear-gradient(135deg, #fdebf2 0%, #eef2ff 100%) center/cover no-repeat;
+}
+.sh-img.shop-tip-hero::after { height: 46px; }
+.sh-img.shop-tip-hero + .sh-content { margin-top: -10px; }
 .sh-type.girl { color: var(--teen); }
 .sh-warn-banner {
   margin: 0 0 10px; padding: 8px 11px; border-radius: 10px;

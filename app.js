@@ -329,8 +329,10 @@
   function openSheet(id) {
     const p = getPlace(id); if (!p) return;
     const days = [...(placeDays[id] || [])].map(i => DAYS[i].label);
+    const sheetImg = p.detailImg || p.img;
+    const sheetImgNote = p.detailImg ? (p.detailImgNote || p.imgNote) : p.imgNote;
     $("#sheetBody").innerHTML = `
-      <div class="sh-img${p.isShopTip ? " shop-tip-hero" : ""}" id="shImg">${p.imgNote ? `<span class="note">${esc(p.imgNote)}</span>` : ""}</div>
+      <div class="sh-img${p.isShopTip ? " shop-tip-hero" : ""}" id="shImg">${sheetImgNote ? `<span class="note">${esc(sheetImgNote)}</span>` : ""}</div>
       ${p.photoCredit ? `<p class="photo-credit">${esc(p.photoCredit)}</p>` : ""}
       <div class="sh-content">
         <div class="sh-type${p.isShopTip ? " girl" : ""}">${p.isShopTip ? `GIRLS SHOPPING · ${esc(p.tierLabel || "쇼핑 스팟")}` : TYPE_LABEL[p.type]}</div>
@@ -358,7 +360,7 @@
         </div>
       </div>`;
     const img = $("#shImg");
-    loadBgImg(img, p, () => { img.insertAdjacentText("beforeend", p.emoji); });
+    loadBgImg(img, { img: sheetImg, fallbackImg: p.img || p.fallbackImg }, () => { img.insertAdjacentText("beforeend", p.emoji); });
     $("#shOnMap").onclick = () => { closeSheet(); showView("map"); setTimeout(() => focusPlace(id), 350); };
     const shRsv = $("[data-rsv]", $("#sheetBody"));
     if (shRsv) shRsv.onclick = () => openReservation(id);
