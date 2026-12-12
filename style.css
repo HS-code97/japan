@@ -424,6 +424,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .rsv-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 16px; font-weight: 800; color: #0f766e; letter-spacing: .04em; }
 .rsv-shop { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: #f4f7fb; font-size: 12.5px; line-height: 1.55; color: var(--ink2); }
 .rsv-done { width: 100%; margin-top: 14px; cursor: pointer; }
+.bus-rsv-btn { width: 100%; margin-top: 10px; white-space: normal; line-height: 1.5; }
+.bus-rsv-summary { margin: 4px 0 12px; color: var(--ink3); font-size: 12px; }
+.bus-rsv-key, .bus-rsv-route { margin-bottom: 12px; padding: 12px 14px; border: 2px solid #0f766e; border-radius: 12px; background: #f0fdfa; }
+.bus-rsv-key span, .bus-rsv-route span { display: block; margin-bottom: 4px; font-size: 12px; color: #0f766e; font-weight: 700; }
+.bus-rsv-key .rsv-code { display: block; font-size: 27px; overflow-wrap: anywhere; }
+.bus-rsv-route strong { display: block; font-size: 21px; line-height: 1.5; overflow-wrap: anywhere; }
+.bus-rsv-official { display: flex; margin-top: 16px; width: 100%; justify-content: center; text-align: center; line-height: 1.5; white-space: normal; }
+.bus-rsv-help { margin: 9px 0 0; font-size: 12px; color: var(--ink2); line-height: 1.6; }
 .taxi-btn { background: #1d4ed8; color: #fff; cursor: pointer; }
 .sh-rsv-wrap .taxi-btn { width: 100%; }
 .taxi-badge { background: #eff6ff; color: #1d4ed8; }

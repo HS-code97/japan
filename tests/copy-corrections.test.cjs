@@ -1,9 +1,30 @@
 const {test}=require("node:test");const assert=require("node:assert/strict");const fs=require("node:fs");const vm=require("node:vm");const path=require("node:path");
-function snapshot(){return vm.runInNewContext(fs.readFileSync(path.join(__dirname,"../data.js"),"utf8")+";({TRIP,PLACES,DAYS,DONKI,PACKING,PHRASES})");}
+function snapshot(file="data.js"){return vm.runInNewContext(fs.readFileSync(path.join(__dirname,"..",file),"utf8")+";({TRIP,PLACES,DAYS,DONKI,PACKING,PHRASES})");}
 
 test("airport_floor_and_checkin_buffer",()=>{const d=snapshot();assert.match(d.PLACES.cts.tips.join(" "), /2층 연결통로/); assert.match(d.DAYS[4].items.find(x=>x.time==="13:15").text,/14:00까지/); assert.match(d.DAYS[4].items.find(x=>x.time==="14:30").text,/짐을 부치기 전에/);});
 
-test("kappa_actual_time_and_booking_uncertainty",()=>{const d=snapshot();const item=d.DAYS[4].items.find(x=>x.icon==="🚌"); assert.equal(item.time,"09:54"); assert.match(item.options[0].text,/11:03/); assert.match(item.options[0].text,/웹 판매 개시시각은 별도 확인/); assert.ok(!item.options[0].text.includes("12/12 09:00"));});
+test("kappa_confirmed_booking_preserves_stop_timetable",()=>{
+  let firstReservation;
+  for(const [file,time] of [["data.js","09:54"],["data-plan-2.js","09:51"],["data-plan-3.js","09:54"]]){
+    const item=snapshot(file).DAYS[4].items.find(x=>x.icon==="🚌");
+    const option=item.options[0], r=option.busReservation;
+    assert.equal(item.time,time);
+    assert.match(option.text,/11:03/);
+    assert.match(option.title,/✅ 예약 확정/);
+    assert.match(option.text,/예약·결제 완료/);
+    assert.doesNotMatch(option.text,/10석.*확보|판매 개시|오픈 즉시/);
+    assert.equal(r.reservationNo,"70112000002");
+    assert.equal(r.name,"Hyeon Hwang");
+    assert.equal(r.dateJp,"2027年1月12日（火）09:45");
+    assert.equal(r.routeJp,"定山渓湯の町 → 札幌駅");
+    assert.equal(r.guestsJp,"大人9名・小人1名（合計10名）");
+    assert.equal(r.paidJp,"¥13,870（税込）");
+    assert.equal(r.officialUrl,"https://jotetsu.quicktrip.jp/bought");
+    if(firstReservation) assert.equal(JSON.stringify(r),firstReservation);
+    else firstReservation=JSON.stringify(r);
+    assert.ok(!item.options[1].busReservation);
+  }
+});
 
 test("cafe_actual_capacity_and_no_seat_guarantee",()=>{const d=snapshot();assert.match(d.PLACES.tokumitsuBisse.desc,/27석/); assert.ok(!JSON.stringify(d.PLACES.tokumitsuBisse).includes("40석")); const text=JSON.stringify(d.DAYS[1])+JSON.stringify(d.PLACES.tanukiGacha); assert.ok(!text.includes("자리 선점")); assert.ok(!text.includes("선점한 자리")); assert.match(text,/사전 문의/);});
 

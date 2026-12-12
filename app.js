@@ -181,12 +181,16 @@
   const optSel = {};
   // 시간표 데이터 조회용 맵
   const timetableMap = {};
+  const busReservationMap = {};
   function optBodyHTML(o, ttKey) {
     const p = o.place && PLACES[o.place];
     if (o.timetable && ttKey) timetableMap[ttKey] = o.timetable;
+    if (o.busReservation && ttKey) busReservationMap[ttKey] = o.busReservation;
     return `
       <h4>${esc(o.title)}</h4>
       <p>${esc(o.text)}</p>
+      ${o.busReservation ? `
+        <button class="btn rsv-btn bus-rsv-btn" type="button" data-bus-rsv="${esc(ttKey)}">🚌 예약증 보기 (일본어 · 기사님 제시용)</button>` : ""}
       ${o.timetable ? `
         <button class="tl-jr-btn" type="button" data-tt="${esc(ttKey)}">
           <span>${esc(o.timetable.btnLabel || "🚆 JR시간")}</span>
@@ -208,6 +212,7 @@
       lazy(body);
       $$("[data-open]", body).forEach(b => b.onclick = () => openSheet(b.dataset.open));
       $$("[data-tt]", body).forEach(b => b.onclick = () => openTimetable(b.dataset.tt));
+      $$("[data-bus-rsv]", body).forEach(b => b.onclick = () => openBusReservation(b.dataset.busRsv));
     };
     let timer;
     function select(n, focus) {
@@ -307,6 +312,7 @@
     lazy($("#dayPanel"));
     $$("[data-open]", $("#dayPanel")).forEach(b => b.onclick = () => openSheet(b.dataset.open));
     $$("[data-tt]", $("#dayPanel")).forEach(b => b.onclick = () => openTimetable(b.dataset.tt));
+    $$("[data-bus-rsv]", $("#dayPanel")).forEach(b => b.onclick = () => openBusReservation(b.dataset.busRsv));
     $$(".tl-card[data-key]", $("#dayPanel")).forEach(card => bindOptTabs(card, d, items));
     $$(".mission input").forEach(cb => cb.onchange = () => {
       const done = $$(".mission input").filter(x => x.checked).map(x => +x.dataset.m);
@@ -655,6 +661,38 @@
       ${(r.addressJp || r.shopTel) ? `<div class="rsv-shop">${r.addressJp ? `📍 ${esc(r.addressJp)}<br>` : ""}${r.shopTel ? `📞 TEL: ${esc(r.shopTel)}` : ""}</div>` : ""}
       <button class="btn dark rsv-done" type="button" id="rsvDoneBtn">閉じる · 닫기</button>
     `;
+    $("#rsvDoneBtn").onclick = () => closeReservation();
+    rsvBackdrop.hidden = false;
+    requestAnimationFrame(() => { rsvBackdrop.classList.add("show"); rsvModal.classList.add("open"); });
+    rsvModal.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+    if (!rsvOpen) history.pushState({ rsv: 1 }, "");
+    rsvOpen = true;
+  }
+  function openBusReservation(key) {
+    const r = busReservationMap[key];
+    if (!r) return;
+    rsvModal.setAttribute("lang", "ja");
+    $(".rsv-head span", rsvModal).textContent = "🚌 運転手様提示用 · 기사님 제시용";
+    $("#rsvBody").innerHTML = `
+      <div class="rsv-badge">✅ 予約確定済み</div>
+      <h2 class="rsv-title">かっぱライナー号 ご予約内容</h2>
+      <p class="bus-rsv-summary" lang="ko">予約内容メモ · 예약 내용 요약</p>
+      <p class="rsv-greet">予約しております。<br>予約内容の確認をお願いいたします。</p>
+      <div class="bus-rsv-key"><span>予約番号</span><strong class="rsv-code">${esc(r.reservationNo)}</strong></div>
+      <div class="bus-rsv-route"><span>乗車 → 降車</span><strong>${esc(r.routeJp)}</strong></div>
+      <dl class="rsv-list">
+        <div><dt>お名前</dt><dd><b>${esc(r.name)}</b> 様</dd></div>
+        <div><dt>予約日時</dt><dd><b>${esc(r.dateJp)}</b></dd></div>
+        <div><dt>人数</dt><dd><b>${esc(r.guestsJp)}</b></dd></div>
+        <div><dt>お支払い</dt><dd><b>お支払い済み · ${esc(r.paidJp)}</b></dd></div>
+        <div><dt>運行会社</dt><dd>${esc(r.operatorJp)}</dd></div>
+      </dl>
+      <a class="btn dark bus-rsv-official" href="${esc(r.officialUrl)}" target="_blank" rel="noopener noreferrer">公式予約票を開く · 공식 예약서 열기 ↗</a>
+      <p class="bus-rsv-help" lang="ko">공식 예약서 확인이 필요하면 이 버튼을 누르세요. 로그인 화면이 나오면 예약에 사용한 계정으로 로그인하세요.</p>
+      <button class="btn dark rsv-done" type="button" id="rsvDoneBtn">閉じる · 닫기</button>
+    `;
+    $("#rsvBody").scrollTop = 0;
     $("#rsvDoneBtn").onclick = () => closeReservation();
     rsvBackdrop.hidden = false;
     requestAnimationFrame(() => { rsvBackdrop.classList.add("show"); rsvModal.classList.add("open"); });
